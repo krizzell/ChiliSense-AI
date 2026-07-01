@@ -1,12 +1,27 @@
-const points = [38, 42, 40, 48, 45, 52, 50, 56, 53, 58, 61, 57];
+type PriceChartProps = {
+    points?: number[];
+    labels?: string[];
+    title?: string;
+    description?: string;
+};
 
-export default function PriceChart() {
-    const max = Math.max(...points);
-    const min = Math.min(...points);
-    const coordinates = points
+const defaultPoints = [38, 42, 40, 48, 45, 52, 50, 56, 53, 58, 61, 57];
+
+export default function PriceChart({
+    points = defaultPoints,
+    labels,
+    title = 'Grafik Harga Cabai',
+    description = 'Tren harga 12 pekan terakhir dan proyeksi panen.',
+}: PriceChartProps) {
+    const chartPoints = points.length > 1 ? points : defaultPoints;
+    const max = Math.max(...chartPoints);
+    const min = Math.min(...chartPoints);
+    const range = max - min || 1;
+
+    const coordinates = chartPoints
         .map((point, index) => {
-            const x = (index / (points.length - 1)) * 100;
-            const y = 100 - ((point - min) / (max - min)) * 76 - 12;
+            const x = (index / (chartPoints.length - 1)) * 100;
+            const y = 100 - ((point - min) / range) * 76 - 12;
 
             return `${x},${y}`;
         })
@@ -17,22 +32,24 @@ export default function PriceChart() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h3 className="text-lg font-semibold text-gray-950">
-                        Grafik Harga Cabai
+                        {title}
                     </h3>
                     <p className="mt-1 text-sm text-gray-500">
-                        Tren harga 12 pekan terakhir dan proyeksi panen.
+                        {description}
                     </p>
                 </div>
-                <div className="flex items-center gap-3 text-sm text-gray-600">
-                    <span className="flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-full bg-green-600" />
-                        Aktual
-                    </span>
-                    <span className="flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                        Prediksi
-                    </span>
-                </div>
+                {labels && labels.length > 0 ? (
+                    <div className="text-sm text-gray-500">
+                        {labels[0]} – {labels[labels.length - 1]}
+                    </div>
+                ) : (
+                    <div className="flex items-center gap-3 text-sm text-gray-600">
+                        <span className="flex items-center gap-2">
+                            <span className="h-2.5 w-2.5 rounded-full bg-green-600" />
+                            Aktual
+                        </span>
+                    </div>
+                )}
             </div>
 
             <div className="mt-6 h-72">
@@ -61,14 +78,6 @@ export default function PriceChart() {
                         strokeWidth="2.6"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                    />
-                    <polyline
-                        points="72,38 82,31 92,27 100,22"
-                        fill="none"
-                        stroke="#10B981"
-                        strokeDasharray="4 3"
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
                     />
                 </svg>
             </div>

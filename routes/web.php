@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\ChiliTypeController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\LocationController;
+use App\Http\Controllers\Admin\PriceHistoryController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WeatherDataController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -36,13 +43,15 @@ Route::middleware(['auth', 'verified', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/dashboard', fn () => Inertia::render('Admin/Dashboard'))->name('dashboard');
-        Route::get('/chili-types', fn () => Inertia::render('Admin/Resource', ['resource' => 'chili-types']))->name('chili-types');
-        Route::get('/locations', fn () => Inertia::render('Admin/Resource', ['resource' => 'locations']))->name('locations');
-        Route::get('/prices', fn () => Inertia::render('Admin/Resource', ['resource' => 'prices']))->name('prices');
-        Route::get('/weather', fn () => Inertia::render('Admin/Resource', ['resource' => 'weather']))->name('weather');
-        Route::get('/articles', fn () => Inertia::render('Admin/Resource', ['resource' => 'articles']))->name('articles');
-        Route::get('/users', fn () => Inertia::render('Admin/Resource', ['resource' => 'users']))->name('users');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('chili-types', ChiliTypeController::class)->except(['show']);
+        Route::resource('locations', LocationController::class)->except(['show']);
+        Route::resource('prices', PriceHistoryController::class)->except(['show'])->parameters(['prices' => 'price']);
+        Route::post('prices/import', [PriceHistoryController::class, 'import'])->name('prices.import');
+        Route::resource('weather', WeatherDataController::class)->except(['show']);
+        Route::resource('articles', ArticleController::class)->except(['show']);
+        Route::resource('users', UserController::class)->only(['index', 'edit', 'update', 'destroy']);
     });
 
 require __DIR__.'/auth.php';

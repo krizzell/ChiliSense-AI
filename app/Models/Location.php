@@ -39,4 +39,9 @@ class Location extends Model
     {
         return $this->hasMany(Prediction::class);
     }
+
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
 }
